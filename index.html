@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Studio - Premium Voice Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-core: #05070b;
+      --bg-card: #0f172a;
+      --border-color: #1e293b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg-core); color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
+
+    .app-wrapper { width: 100%; max-width: 600px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 32px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); }
+
+    h2 { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 6px; text-align: center; letter-spacing: -0.5px; }
+    .subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 24px; }
+
+    label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select, textarea { width: 100%; background: #020617; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 16px; color: var(--text-main); font-size: 14px; outline: none; transition: all 0.3s ease; margin-bottom: 18px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+
+    .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.3s ease; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: transparent; border: none; color: #818cf8; font-size: 13px; cursor: pointer; width: 100%; text-align: center; margin-top: 14px; font-weight: 600; }
+    .btn-secondary:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    /* Dashboard Header */
+    .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
+    .user-info { font-size: 14px; color: var(--text-muted); }
+    .user-info span { font-weight: 700; color: #fff; }
+    .logout-btn { background: #ef4444; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .logout-btn:hover { background: #dc2626; }
+
+    /* Quota Box */
+    .limit-box { background: #020617; border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; display: flex; justify-content: space-between; color: var(--text-muted); align-items: center; }
+    .limit-box span { color: var(--success); font-weight: 700; font-size: 15px; }
+
+    .sliders-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .slider-container { background: #020617; border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; }
+    .slider-container label { margin-bottom: 4px; }
+    .slider-container input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; cursor: pointer; }
+
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+    .download-btn { background: var(--success); margin-top: 12px; }
+    .download-btn:hover { background: #059669; }
+    
+    .error-text { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; font-size: 12px; padding: 10px; border-radius: 8px; margin-bottom: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrapper">
+    
+    <!-- 1. AUTHENTICATION CARD -->
+    <div id="authCard" class="card">
+      <div id="loginView">
+        <h2>AI Studio</h2>
+        <p class="subtitle">Log in to your neural voice workspace</p>
+        <div id="loginError" class="error-text hidden"></div>
+        
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="name@domain.com" />
+        
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" />
+        
+        <button class="btn" onclick="handleLogin()">Secure Login</button>
+        <button class="btn-secondary" onclick="switchView('register')">Create a free account</button>
+      </div>
+
+      <div id="registerView" class="hidden">
+        <h2>Get Started</h2>
+        <p class="subtitle">Claim your 2,000 free daily words</p>
+        <div id="regError" class="error-text hidden"></div>
+        
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Saad" />
+        
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="name@domain.com" />
+        
+        <label>Strong Password (min 6 chars)</label>
+        <input type="password" id="regPassword" placeholder="••••••••" />
+        
+        <button class="btn" onclick="handleRegister()">Create Account</button>
+        <button class="btn-secondary" onclick="switchView('login')">Already registered? Login</button>
+      </div>
+    </div>
+
+    <!-- 2. STUDIO DASHBOARD CARD -->
+    <div id="studioCard" class="card hidden">
+      <div class="dashboard-header">
+        <div class="user-info">Workspace: <span id="displayName">User</span></div>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+
+      <div class="limit-box">
+        <span>Daily Free Quota</span>
+        <div><span id="wordsLeft">2000</span> / 2000 Words</div>
+      </div>
+
+      <label>1. Select Language</label>
+      <select id="languageSelect" onchange="loadCharacters()">
+        <option value="ur">🇵🇰 Urdu (Pakistan)</option>
+        <option value="hi">🇮🇳 Hindi (India)</option>
+        <option value="en" selected>🌐 English (Global Cinematic)</option>
+      </select>
+
+      <label>2. Voice Model & Character</label>
+      <select id="characterSelect" onchange="updateDefaultSliders()"></select>
+
+      <div class="sliders-grid">
+        <div class="slider-container">
+          <label>Speed: <span id="speedVal">1.0</span>x</label>
+          <input type="range" id="rateRange" min="0.5" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('speedVal').innerText=this.value">
+        </div>
+        <div class="slider-container">
+          <label>Pitch: <span id="pitchVal">1.0</span></label>
+          <input type="range" id="pitchRange" min="0.3" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('pitchVal').innerText=this.value">
+        </div>
+      </div>
+
+      <label>3. Script Text Input</label>
+      <textarea id="textInput" placeholder="Enter your script here to synthesize voice..."></textarea>
+      
+      <button class="btn" onclick="generateSpeech()">
+        <span>⚡</span> Synthesize & Generate Voice
+      </button>
+
+      <a id="downloadLink" class="hidden" download="ai-studio-voice.wav" style="text-decoration: none;">
+        <button class="btn download-btn">
+          <span>⬇</span> Download Rendered Audio (.wav)
+        </button>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    const voiceDatabase = {
+      ur: [
+        { id: 'ur_m1', name: '👨 Usman (Deep & Authoritative Male)', pitch: 0.6, rate: 0.9, lang: 'ur-PK' },
+        { id: 'ur_m2', name: '👨 Hamza (Energetic Storyteller)', pitch: 1.0, rate: 1.1, lang: 'ur-PK' },
+        { id: 'ur_f1', name: '👩 Hania (Soft & Melodious Female)', pitch: 1.3, rate: 0.95, lang: 'ur-PK' },
+        { id: 'ur_f2', name: '👩 Ayesha (Professional News Reader)', pitch: 1.1, rate: 1.0, lang: 'ur-PK' }
+      ],
+      hi: [
+        { id: 'hi_m1', name: '👨 Rohan (Heavy Cinematic Voice)', pitch: 0.5, rate: 0.9, lang: 'hi-IN' },
+        { id: 'hi_m2', name: '👨 Aarav (Calm & Clear Narration)', pitch: 0.8, rate: 0.85, lang: 'hi-IN' },
+        { id: 'hi_f1', name: '👩 Priya (Sweet & Expressive)', pitch: 1.4, rate: 1.0, lang: 'hi-IN' },
+        { id: 'hi_f2', name: '👩 Ananya (Dynamic Podcast Host)', pitch: 1.2, rate: 1.05, lang: 'hi-IN' }
+      ],
+      en: [
+        { id: 'en_m1', name: '👨 John (Deep Movie Voice)', pitch: 0.4, rate: 0.85, lang: 'en-US' },
+        { id: 'en_m2', name: '👨 Arthur (British Professional)', pitch: 0.8, rate: 0.95, lang: 'en-GB' },
+        { id: 'en_m3', name: '👨 Michael (Fast Conversational)', pitch: 1.0, rate: 1.15, lang: 'en-US' },
+        { id: 'en_f1', name: '👩 Emma (Warm & Friendly AI)', pitch: 1.3, rate: 0.95, lang: 'en-US' },
+        { id: 'en_f2', name: '👩 Sophia (Smooth Corporate)', pitch: 1.5, rate: 0.9, lang: 'en-GB' }
+      ]
+    };
+
+    function loadCharacters() {
+      const lang = document.getElementById('languageSelect').value;
+      const charSelect = document.getElementById('characterSelect');
+      charSelect.innerHTML = '';
+
+      voiceDatabase[lang].forEach(char => {
+        const option = document.createElement('option');
+        option.value = char.id;
+        option.innerText = char.name;
+        option.dataset.pitch = char.pitch;
+        option.dataset.rate = char.rate;
+        charSelect.appendChild(option);
+      });
+      updateDefaultSliders();
+    }
+
+    function updateDefaultSliders() {
+      const charSelect = document.getElementById('characterSelect');
+      const selectedOption = charSelect.options[charSelect.selectedIndex];
+      if(selectedOption) {
+        const pitch = selectedOption.dataset.pitch;
+        const rate = selectedOption.dataset.rate;
+        
+        document.getElementById('pitchRange').value = pitch;
+        document.getElementById('pitchVal').innerText = pitch;
+        
+        document.getElementById('rateRange').value = rate;
+        document.getElementById('speedVal').innerText = rate;
+      }
+    }
+
+    function checkDailyLimit(email) {
+      const today = new Date().toDateString();
+      let limitData = JSON.parse(localStorage.getItem('limit_' + email));
+      if (!limitData || limitData.date !== today) {
+        limitData = { date: today, used: 0 };
+        localStorage.setItem('limit_' + email, JSON.stringify(limitData));
+      }
+      return 2000 - limitData.used;
+    }
+
+    function updateLimitDisplay() {
+      const user = JSON.parse(localStorage.getItem('ai_current_user'));
+      if(user) {
+        document.getElementById('wordsLeft').innerText = checkDailyLimit(user.email);
+      }
+    }
+
+    function switchView(view) {
+      if(view === 'register') {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('registerView').classList.remove('hidden');
+      } else {
+        document.getElementById('registerView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+      }
+    }
+
+    function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value.trim();
+      const errBox = document.getElementById('regError');
+
+      if(!name || !email || !password) {
+        errBox.innerText = "All fields are required!";
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if(password.length < 6) {
+        errBox.innerText = "Password must be at least 6 characters long!";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem('ai_users') || '[]');
+      if(users.some(u => u.email === email)) {
+        errBox.innerText = "Email is already registered!";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      users.push({ name, email, password });
+      localStorage.setItem('ai_users', JSON.stringify(users));
+      localStorage.setItem('ai_current_user', JSON.stringify({ name, email }));
+      showStudio(name);
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const errBox = document.getElementById('loginError');
+
+      let users = JSON.parse(localStorage.getItem('ai_users') || '[]');
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if(!user) {
+        errBox.innerText = "Invalid email or password!";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem('ai_current_user', JSON.stringify({ name: user.name, email: user.email }));
+      showStudio(user.name);
+    }
+
+    function showStudio(name) {
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('studioCard').classList.remove('hidden');
+      document.getElementById('displayName').innerText = name;
+      loadCharacters();
+      updateLimitDisplay();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('ai_current_user');
+      document.getElementById('studioCard').classList.add('hidden');
+      document.getElementById('authCard').classList.remove('hidden');
+    }
+
+    window.onload = function() {
+      const user = JSON.parse(localStorage.getItem('ai_current_user'));
+      if(user) showStudio(user.name);
+    };
+
+    async function generateSpeech() {
+      const text = document.getElementById('textInput').value.trim();
+      const lang = document.getElementById('languageSelect').value;
+      const charId = document.getElementById('characterSelect').value;
+      const rate = parseFloat(document.getElementById('rateRange').value);
+      const pitch = parseFloat(document.getElementById('pitchRange').value);
+      const downloadLink = document.getElementById('downloadLink');
+      const user = JSON.parse(localStorage.getItem('ai_current_user'));
+
+      if (!text) {
+        alert("Please enter text to synthesize!");
+        return;
+      }
+
+      const wordCount = text.split(/\s+/).length;
+      let remaining = checkDailyLimit(user.email);
+
+      if (wordCount > remaining) {
+        alert(`Daily limit exceeded! You only have ${remaining} words left today.`);
+        return;
+      }
+
+      const charConfig = voiceDatabase[lang].find(c => c.id === charId);
+
+      // Deduct quota
+      let today = new Date().toDateString();
+      let limitData = JSON.parse(localStorage.getItem('limit_' + user.email));
+      limitData.used += wordCount;
+      localStorage.setItem('limit_' + user.email, JSON.stringify(limitData));
+      updateLimitDisplay();
+
+      downloadLink.classList.add('hidden');
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        let audioChunks = [];
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          downloadLink.href = URL.createObjectURL(audioBlob);
+          downloadLink.classList.remove('hidden');
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = rate;
+        utterance.pitch = pitch;
+        utterance.lang = charConfig.lang;
+
+        utterance.onend = () => {
+          if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = rate;
+        utterance.pitch = pitch;
+        utterance.lang = charConfig.lang;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+  </script>
+</body>
+  </html>
+  
